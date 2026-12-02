@@ -17,6 +17,7 @@
 ## 文档
 
 - [架构说明](docs/architecture.md)
+- [测试方案](docs/test-plan.md)
 - [演示脚本](docs/demo-script.md)
 - [面试问答](docs/interview-qa.md)
 - [部署到 Vercel + Neon](DEPLOY.md)
