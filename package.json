@@ -17,7 +17,13 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "postinstall": "prisma generate",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "db:sqlite:generate": "prisma generate",
+    "db:pg:sync": "node scripts/sync-postgres-schema.mjs",
+    "db:pg:generate": "npm run db:pg:sync && prisma generate --schema prisma/schema.postgres.prisma",
+    "db:pg:push": "npm run db:pg:sync && dotenv run -f .env.production.local -- prisma db push --schema prisma/schema.postgres.prisma",
+    "db:pg:seed": "npm run db:pg:generate && dotenv run -f .env.production.local -- tsx prisma/seed.ts",
+    "build:netlify": "npm run db:pg:generate && next build"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -51,6 +57,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@netlify/plugin-nextjs": "^5.16.10",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",

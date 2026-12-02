@@ -20,7 +20,7 @@
 - [测试方案](docs/test-plan.md)
 - [演示脚本](docs/demo-script.md)
 - [面试问答](docs/interview-qa.md)
-- [部署到 Vercel + Neon](DEPLOY.md)
+- [部署到 Netlify + Neon](DEPLOY.md)
 
 ## 当前进度
 
@@ -77,8 +77,8 @@
 - 13 张界面截图（登录、工作台、客户、报价、订单、应收、审批、报销、产品、用户）
 - 截图脚本 `npm run screenshots`
 - 架构说明、演示脚本、面试问答
-- Vercel + Neon 部署说明
-- 说明：仓库未绑定云账号，实际上线需要按 `DEPLOY.md` 使用自己的 Vercel / Neon
+- Netlify + Neon 部署说明（Vercel 备选）
+- 说明：仓库未绑定云账号，实际上线需要按 `DEPLOY.md` 使用自己的 Netlify / Neon
 
 ## 技术栈
 
@@ -165,14 +165,15 @@ npm run screenshots  # 重新生成 docs/screenshots（需先启动 dev）
 
 ## 部署说明
 
-本地使用 SQLite 以便零配置启动。部署到 Vercel 时：
+本地使用 SQLite 以便零配置启动；线上使用 Netlify + Neon。
 
-1. 准备 Neon / Supabase 的 PostgreSQL。
-2. 将 `prisma/schema.prisma` 的 `provider` 改为 `postgresql`。
-3. 设置 `DATABASE_URL` 和 `AUTH_SECRET`。
-4. 运行 `npx prisma db push`（或迁移）和 `npm run db:seed`。
+```bash
+npm run db:pg:push   # 切换到 PostgreSQL 并建表（读取 .env.production.local）
+npm run db:pg:seed   # 写入演示数据（只执行一次）
+npm run db:sqlite:generate  # 切回本地 SQLite 开发
+```
 
-状态字段刻意使用字符串而不是原生 enum，便于在 SQLite 与 PostgreSQL 之间切换。
+Netlify 构建设置、环境变量和验收步骤见 [`DEPLOY.md`](DEPLOY.md)。状态字段刻意使用字符串而不是原生 enum，便于在 SQLite 与 PostgreSQL 之间切换。
 
 ## 参考素材
 
