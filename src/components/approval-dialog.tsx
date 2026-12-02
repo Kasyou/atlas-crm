@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { approveExpense, rejectExpense } from "@/server/expenses";
 import { approveOrder, rejectOrder } from "@/server/orders";
 import { approveQuote, rejectQuote } from "@/server/quotes";
 
@@ -27,7 +28,7 @@ export function ApprovalDialog({
   open: controlledOpen,
   onOpenChange,
 }: {
-  kind: "quote" | "order";
+  kind: "quote" | "order" | "expense";
   id: string;
   trigger?: React.ReactNode;
   open?: boolean;
@@ -64,9 +65,13 @@ export function ApprovalDialog({
           ? decision === "approve"
             ? await approveQuote(id, { comment })
             : await rejectQuote(id, { comment })
-          : decision === "approve"
-            ? await approveOrder(id, { comment })
-            : await rejectOrder(id, { comment });
+          : kind === "order"
+            ? decision === "approve"
+              ? await approveOrder(id, { comment })
+              : await rejectOrder(id, { comment })
+            : decision === "approve"
+              ? await approveExpense(id, { comment })
+              : await rejectExpense(id, { comment });
 
       if (!result.ok) {
         setError(result.error);
@@ -85,7 +90,7 @@ export function ApprovalDialog({
       <DialogContent className="max-w-[520px]">
         <DialogHeader>
           <DialogTitle>
-            审批{kind === "quote" ? "报价" : "订单"}
+            审批{kind === "quote" ? "报价" : kind === "order" ? "订单" : "报销"}
           </DialogTitle>
           <DialogDescription>
             审批通过后会进入下一环节；驳回时必须说明原因，便于销售修改后重新提交。

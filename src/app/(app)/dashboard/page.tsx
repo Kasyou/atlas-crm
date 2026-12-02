@@ -11,11 +11,20 @@ import {
 } from "lucide-react";
 
 import { auth } from "@/auth";
+import {
+  ExpensePieChart,
+  QuoteStatusChart,
+  SalesTrendChart,
+} from "@/components/dashboard/charts";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { EXPENSE_TYPE_LABELS, ROLE_LABELS } from "@/lib/constants";
+import {
+  EXPENSE_TYPE_LABELS,
+  QUOTE_STATUS_LABELS,
+  ROLE_LABELS,
+} from "@/lib/constants";
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
@@ -168,6 +177,65 @@ export default async function DashboardPage() {
   const pendingLabel = isSales ? "我的待审" : "待审单据";
   const receivableLabel = isSales ? "我的应收待收" : "应收待收";
   const paymentLabel = isSales ? "我的本月回款" : "本月回款";
+  const isFinanceView = role === "FINANCE" || role === "ADMIN";
+
+  const sixMonthsStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+  const [salesOrders, quoteStatusGroups, expenseTypeGroups] = await Promise.all([
+    db.order.findMany({
+      where: {
+        ...orderWhere,
+        status: "APPROVED",
+        createdAt: { gte: sixMonthsStart },
+      },
+      select: { createdAt: true, totalCents: true },
+    }),
+    db.quote.groupBy({
+      by: ["status"],
+      where: quoteWhere,
+      _count: { _all: true },
+    }),
+    db.expense.groupBy({
+      by: ["type"],
+      where: isFinanceView ? {} : { applicantId: userId },
+      _sum: { amountCents: true },
+    }),
+  ]);
+
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+    return {
+      key: `${date.getFullYear()}-${date.getMonth()}`,
+      label: `${date.getMonth() + 1}月`,
+    };
+  });
+  const salesByMonth = new Map<string, number>();
+  for (const order of salesOrders) {
+    const date = new Date(order.createdAt);
+    const key = `${date.getFullYear()}-${date.getMonth()}`;
+    salesByMonth.set(key, (salesByMonth.get(key) ?? 0) + order.totalCents);
+  }
+  const salesTrend = months.map((month) => ({
+    month: month.label,
+    amountCents: salesByMonth.get(month.key) ?? 0,
+  }));
+
+  const quoteStatusData = [
+    "DRAFT",
+    "PENDING",
+    "APPROVED",
+    "REJECTED",
+    "CONVERTED",
+  ].map((status) => ({
+    name: QUOTE_STATUS_LABELS[status] ?? status,
+    count:
+      quoteStatusGroups.find((group) => group.status === status)?._count._all ??
+      0,
+  }));
+
+  const expenseData = expenseTypeGroups.map((group) => ({
+    name: EXPENSE_TYPE_LABELS[group.type] ?? group.type,
+    amountCents: group._sum.amountCents ?? 0,
+  }));
 
   return (
     <div className="space-y-6">
@@ -206,6 +274,35 @@ export default async function DashboardPage() {
           icon={BadgeDollarSign}
           tone="emerald"
         />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>近 6 个月成交</CardTitle>
+            <CardDescription>审核通过订单的金额趋势。</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SalesTrendChart data={salesTrend} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>{isFinanceView ? "费用构成" : "报价状态"}</CardTitle>
+            <CardDescription>
+              {isFinanceView
+                ? "按报销类型汇总已提交的金额。"
+                : "我的报价在各状态下的数量分布。"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isFinanceView ? (
+              <ExpensePieChart data={expenseData} />
+            ) : (
+              <QuoteStatusChart data={quoteStatusData} />
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">

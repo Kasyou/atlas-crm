@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/finance/receivables", label: "应收" },
   { href: "/finance/payments", label: "收款记录" },
   { href: "/finance/invoices", label: "开票记录" },
+  { href: "/finance/expenses", label: "报销审批" },
 ];
 
 export function FinanceNav() {

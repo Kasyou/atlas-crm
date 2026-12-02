@@ -2,16 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
-  Check,
   MessageSquare,
   Pencil,
   Plus,
   UserPlus,
-  X,
 } from "lucide-react";
 
 import { auth } from "@/auth";
-import { ActionButton } from "@/components/action-button";
 import {
   AssignCustomerDialog,
 } from "@/components/customers/assign-customer-dialog";
@@ -19,6 +16,7 @@ import {
   CustomerDialog,
   type SalesUser,
 } from "@/components/customers/customer-dialog";
+import { CustomerStatusActions } from "@/components/customers/customer-status-actions";
 import { FollowUpDialog } from "@/components/follow-ups/follow-up-dialog";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
@@ -35,11 +33,6 @@ import {
 import { db } from "@/lib/db";
 import { formatCents } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/utils";
-import {
-  acceptCustomer,
-  convertCustomer,
-  rejectCustomer,
-} from "@/server/customers";
 
 export const dynamic = "force-dynamic";
 
@@ -168,31 +161,11 @@ export default async function CustomerDetailPage({
                 }
               />
             ) : null}
-            {canAccept ? (
-              <>
-                <ActionButton
-                  action={() => acceptCustomer(customer.id)}
-                  label="接收"
-                  confirmText="确认接收这个客户？"
-                  icon={<Check className="h-4 w-4" />}
-                />
-                <ActionButton
-                  action={() => rejectCustomer(customer.id)}
-                  label="拒绝"
-                  confirmText="拒绝后客户会回到待分配列表，确认？"
-                  variant="outline"
-                  icon={<X className="h-4 w-4" />}
-                />
-              </>
-            ) : null}
-            {canConvert ? (
-              <ActionButton
-                action={() => convertCustomer(customer.id)}
-                label="转为正式客户"
-                confirmText="确认把潜在客户转为正式客户？"
-                icon={<ArrowLeft className="h-4 w-4 rotate-180" />}
-              />
-            ) : null}
+            <CustomerStatusActions
+              customerId={customer.id}
+              canAccept={canAccept}
+              canConvert={canConvert}
+            />
           </div>
         }
       />
