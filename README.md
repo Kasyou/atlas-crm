@@ -24,6 +24,7 @@
 - [演示脚本](docs/demo-script.md)
 - [面试问答](docs/interview-qa.md)
 - [部署到 Netlify + Neon](DEPLOY.md)
+- [项目汇报 PPT](docs/presentation/Atlas-CRM-项目汇报.pptx) · [PDF 预览](docs/presentation/Atlas-CRM-项目汇报.pdf)
 
 ## 当前进度
 
