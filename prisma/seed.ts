@@ -114,6 +114,8 @@ async function main() {
           type: type as string,
           status: status as string,
           ownerId: ownerId as string | null,
+          assignedAt: ownerId ? d("2026-10-20") : null,
+          acceptedAt: ownerId ? d("2026-10-20") : null,
           createdById: admin.id,
           remark: remark as string,
           createdAt: d("2026-10-20"),

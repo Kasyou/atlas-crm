@@ -24,6 +24,7 @@ export function pageTitleFromPath(pathname: string): string {
   const map: Record<string, string> = {
     "/dashboard": "工作台",
     "/customers": "客户管理",
+    "/follow-ups": "跟进记录",
     "/products": "产品管理",
     "/quotes": "报价管理",
     "/orders": "订单管理",
@@ -34,5 +35,6 @@ export function pageTitleFromPath(pathname: string): string {
     "/approvals": "审批中心",
     "/admin/users": "用户与角色",
   };
+  if (pathname.startsWith("/customers/")) return "客户详情";
   return map[pathname] ?? "工作台";
 }

@@ -65,6 +65,8 @@ model Customer {
   remark      String?
   ownerId     String?
   owner       User?    @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  assignedAt  DateTime?
+  acceptedAt  DateTime?
   createdById String?
   createdBy   User?    @relation("CustomerCreator", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())

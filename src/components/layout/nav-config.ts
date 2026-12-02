@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileText,
   LayoutDashboard,
+  MessageSquare,
   Package,
   ReceiptText,
   Settings,
@@ -44,8 +45,9 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "业务",
     items: [
-      { label: "客户管理", href: "/customers", icon: Users, roles: ALL, soon: true },
-      { label: "产品管理", href: "/products", icon: Package, roles: ALL, soon: true },
+      { label: "客户管理", href: "/customers", icon: Users, roles: ALL },
+      { label: "跟进记录", href: "/follow-ups", icon: MessageSquare, roles: ALL },
+      { label: "产品管理", href: "/products", icon: Package, roles: ALL },
       { label: "报价管理", href: "/quotes", icon: FileText, roles: ALL, soon: true },
       {
         label: "订单管理",
