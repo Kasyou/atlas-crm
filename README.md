@@ -4,6 +4,9 @@
 
 > 个人项目，非商用。功能参考一套低代码 CRM 的实施过程，但本仓库是独立的 Next.js 全栈应用，不包含低代码搭建器。
 
+**在线演示：<https://atlas-crm-kasyou.netlify.app>**  
+演示账号见下方 [演示账号](#演示账号)，登录页支持一键登录。
+
 ## 界面预览
 
 ![工作台](docs/screenshots/02-dashboard.png)
