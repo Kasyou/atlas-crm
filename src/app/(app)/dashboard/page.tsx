@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import {
@@ -29,6 +30,7 @@ type PendingItem = {
   subtitle: string;
   amountCents: number;
   date: Date | null;
+  href?: string;
 };
 
 export default async function DashboardPage() {
@@ -137,6 +139,7 @@ export default async function DashboardPage() {
       subtitle: `${quote.customer.name} · ${quote.owner.name}`,
       amountCents: quote.totalCents,
       date: quote.submittedAt,
+      href: `/quotes/${quote.id}`,
     })),
     ...pendingOrders.map((order) => ({
       id: order.id,
@@ -146,6 +149,7 @@ export default async function DashboardPage() {
       subtitle: `${order.customer.name} · ${order.owner.name}`,
       amountCents: order.totalCents,
       date: order.submittedAt,
+      href: `/orders/${order.id}`,
     })),
     ...pendingExpenses.map((expense) => ({
       id: expense.id,
@@ -235,9 +239,12 @@ export default async function DashboardPage() {
                     {recentQuotes.map((quote) => (
                       <tr key={quote.id} className="text-slate-700">
                         <td className="py-3 pr-3">
-                          <p className="font-medium text-slate-900">
+                          <Link
+                            href={`/quotes/${quote.id}`}
+                            className="font-medium text-slate-900 hover:text-blue-700"
+                          >
                             {quote.name}
-                          </p>
+                          </Link>
                           <p className="text-xs text-slate-400">
                             {quote.quoteNo}
                           </p>
@@ -293,9 +300,18 @@ export default async function DashboardPage() {
                         <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                           {item.label}
                         </span>
-                        <p className="truncate text-sm font-medium text-slate-800">
-                          {item.title}
-                        </p>
+                        {item.href ? (
+                          <Link
+                            href={item.href}
+                            className="truncate text-sm font-medium text-slate-800 hover:text-blue-700"
+                          >
+                            {item.title}
+                          </Link>
+                        ) : (
+                          <p className="truncate text-sm font-medium text-slate-800">
+                            {item.title}
+                          </p>
+                        )}
                       </div>
                       <p className="mt-1 truncate text-xs text-slate-500">
                         {item.subtitle}
@@ -347,7 +363,12 @@ export default async function DashboardPage() {
                   {recentOrders.map((order) => (
                     <tr key={order.id} className="text-slate-700">
                       <td className="py-3 pr-3">
-                        <p className="font-medium text-slate-900">{order.name}</p>
+                        <Link
+                          href={`/orders/${order.id}`}
+                          className="font-medium text-slate-900 hover:text-blue-700"
+                        >
+                          {order.name}
+                        </Link>
                         <p className="text-xs text-slate-400">{order.orderNo}</p>
                       </td>
                       <td className="py-3 pr-3 text-slate-600">

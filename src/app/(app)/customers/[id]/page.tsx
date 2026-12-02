@@ -366,12 +366,19 @@ function RelatedCard({
                 key={row.id}
                 className="flex items-center justify-between gap-3 py-2.5"
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">
+                <Link
+                  href={
+                    row.kind === "quote"
+                      ? `/quotes/${row.id}`
+                      : `/orders/${row.id}`
+                  }
+                  className="min-w-0 hover:text-blue-700"
+                >
+                  <p className="truncate text-sm font-medium">
                     {row.name}
                   </p>
                   <p className="text-[11px] text-slate-400">{row.no}</p>
-                </div>
+                </Link>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-sm tabular-nums text-slate-700">
                     {formatCents(row.amountCents)}

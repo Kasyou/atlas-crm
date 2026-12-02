@@ -36,5 +36,7 @@ export function pageTitleFromPath(pathname: string): string {
     "/admin/users": "用户与角色",
   };
   if (pathname.startsWith("/customers/")) return "客户详情";
+  if (pathname.startsWith("/quotes/")) return "报价详情";
+  if (pathname.startsWith("/orders/")) return "订单详情";
   return map[pathname] ?? "工作台";
 }
