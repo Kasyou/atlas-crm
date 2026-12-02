@@ -1,0 +1,285 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Local development uses SQLite for zero-setup starts.
+// For deployment, switch provider to "postgresql" and run migrations against Postgres.
+// Status fields are strings (validated in the app) so the schema stays portable.
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String // ADMIN | SALES | FINANCE
+  phone        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedCustomers   Customer[]      @relation("CustomerOwner")
+  createdCustomers Customer[]      @relation("CustomerCreator")
+  followUps        FollowUp[]
+  quotes           Quote[]         @relation("QuoteOwner")
+  decidedQuotes    Quote[]         @relation("QuoteDecider")
+  orders           Order[]         @relation("OrderOwner")
+  decidedOrders    Order[]         @relation("OrderDecider")
+  payments         Payment[]
+  expenses         Expense[]       @relation("ExpenseApplicant")
+  approvedExpenses Expense[]       @relation("ExpenseApprover")
+  approvalEvents   ApprovalEvent[]
+  createdProducts  Product[]       @relation("ProductCreator")
+  createdInvoices  Invoice[]       @relation("InvoiceCreator")
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  sku               String   @unique
+  name              String
+  model             String?
+  unit              String   @default("个")
+  defaultPriceCents Int      @default(0)
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  createdById       String?
+  createdBy         User?    @relation("ProductCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  quoteItems QuoteItem[]
+  orderItems OrderItem[]
+
+  @@index([name])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  type        String   @default("B") // A | B | C
+  status      String   @default("LEAD") // LEAD | ACTIVE | INACTIVE
+  remark      String?
+  ownerId     String?
+  owner       User?    @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdBy   User?    @relation("CustomerCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  followUps   FollowUp[]
+  quotes      Quote[]
+  orders      Order[]
+  receivables Receivable[]
+  invoices    Invoice[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model FollowUp {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  method       String
+  content      String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  followUpDate DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([customerId])
+  @@index([userId])
+}
+
+model Quote {
+  id           String    @id @default(cuid())
+  quoteNo      String    @unique
+  name         String
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  ownerId      String
+  owner        User      @relation("QuoteOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  status       String    @default("DRAFT") // DRAFT | PENDING | APPROVED | REJECTED | CONVERTED
+  totalCents   Int       @default(0)
+  remark       String?
+  submittedAt  DateTime?
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    User?     @relation("QuoteDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  rejectReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items QuoteItem[]
+  order Order?
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([customerId])
+}
+
+model QuoteItem {
+  id             String @id @default(cuid())
+  quoteId        String
+  quote          Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  unitPriceCents Int
+  quantity       Int
+  subtotalCents  Int
+  remark         String?
+
+  @@index([quoteId])
+}
+
+model Order {
+  id           String    @id @default(cuid())
+  orderNo      String    @unique
+  name         String
+  quoteId      String?   @unique
+  quote        Quote?    @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  ownerId      String
+  owner        User      @relation("OrderOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  totalCents   Int       @default(0)
+  remark       String?
+  submittedAt  DateTime?
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    User?     @relation("OrderDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  rejectReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items      OrderItem[]
+  receivable Receivable?
+  invoices   Invoice[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  order          Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  unitPriceCents Int
+  quantity       Int
+  subtotalCents  Int
+  remark         String?
+
+  @@index([orderId])
+}
+
+model Receivable {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status        String   @default("PENDING") // PENDING | PARTIAL | PAID
+  totalCents    Int
+  receivedCents Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model Payment {
+  id           String     @id @default(cuid())
+  receivableId String
+  receivable   Receivable @relation(fields: [receivableId], references: [id], onDelete: Cascade)
+  amountCents  Int
+  method       String // PUBLIC | PRIVATE
+  paidAt       DateTime
+  operatorId   String
+  operator     User       @relation(fields: [operatorId], references: [id], onDelete: Restrict)
+  remark       String?
+  createdAt    DateTime   @default(now())
+
+  @@index([receivableId])
+}
+
+model Invoice {
+  id           String   @id @default(cuid())
+  invoiceNo    String   @unique
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  type         String // SPECIAL | GENERAL
+  amountCents  Int
+  title        String
+  taxNo        String
+  bank         String
+  bankAccount  String?
+  address      String?
+  issuedAt     DateTime
+  remark       String?
+  createdById  String?
+  createdBy    User?    @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([orderId])
+  @@index([customerId])
+}
+
+model Expense {
+  id            String    @id @default(cuid())
+  expenseNo     String    @unique
+  type          String // TRAVEL | ENTERTAINMENT | OFFICE | OTHER
+  amountCents   Int
+  expenseDate   DateTime
+  description   String?
+  attachmentUrl String?
+  status        String    @default("PENDING") // DRAFT | PENDING | APPROVED | REJECTED | PAID
+  applicantId   String
+  applicant     User      @relation("ExpenseApplicant", fields: [applicantId], references: [id], onDelete: Restrict)
+  approverId    String?
+  approver      User?     @relation("ExpenseApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  approvedAt    DateTime?
+  rejectReason  String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([applicantId])
+  @@index([status])
+}
+
+model ApprovalEvent {
+  id         String   @id @default(cuid())
+  entityType String // QUOTE | ORDER | EXPENSE
+  entityId   String
+  action     String // SUBMIT | APPROVE | REJECT | CONVERT | PAY
+  fromStatus String?
+  toStatus   String?
+  comment    String?
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model DocumentSequence {
+  id      String @id @default(cuid())
+  type    String
+  dateKey String
+  seq     Int    @default(0)
+
+  @@unique([type, dateKey])
+}
