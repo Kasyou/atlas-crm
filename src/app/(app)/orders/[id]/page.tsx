@@ -7,6 +7,7 @@ import { ApprovalTimeline } from "@/components/approval-timeline";
 import { OrderActions } from "@/components/orders/order-actions";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ROLE_LABELS } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -234,9 +235,17 @@ export default async function OrderDetailPage({
                     label="待收金额"
                     value={formatCents(receivableOutstanding)}
                   />
-                  <p className="text-[11px] text-slate-400">
-                    收款页将在财务阶段开放
-                  </p>
+                  {(role === "FINANCE" || role === "ADMIN") && (
+                    <Button asChild variant="outline" size="sm" className="w-full">
+                      <Link
+                        href={`/finance/receivables?q=${encodeURIComponent(
+                          order.orderNo,
+                        )}`}
+                      >
+                        去收款
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-sm text-slate-400">

@@ -65,21 +65,18 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/finance/receivables",
         icon: Wallet,
         roles: ["ADMIN", "FINANCE"],
-        soon: true,
       },
       {
         label: "收款记录",
         href: "/finance/payments",
         icon: BadgeDollarSign,
         roles: ["ADMIN", "FINANCE"],
-        soon: true,
       },
       {
         label: "开票记录",
         href: "/finance/invoices",
         icon: ReceiptText,
         roles: ["ADMIN", "FINANCE"],
-        soon: true,
       },
       {
         label: "报销审批",
