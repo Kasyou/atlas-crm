@@ -102,7 +102,7 @@ export default async function OrderDetailPage({
                     <th className="pb-2 text-right font-medium">单价</th>
                     <th className="pb-2 text-right font-medium">数量</th>
                     <th className="pb-2 text-right font-medium">小计</th>
-                    <th className="pb-2 font-medium">备注</th>
+                    <th className="w-28 pb-2 pl-4 font-medium">备注</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -125,7 +125,7 @@ export default async function OrderDetailPage({
                       <td className="py-3 pr-3 text-right font-medium tabular-nums text-slate-800">
                         {formatCents(item.subtotalCents)}
                       </td>
-                      <td className="py-3 text-slate-500">
+                      <td className="py-3 pl-4 text-slate-500">
                         {item.remark || "-"}
                       </td>
                     </tr>

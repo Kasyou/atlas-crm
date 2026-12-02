@@ -4,6 +4,23 @@
 
 > 个人项目，非商用。功能参考一套低代码 CRM 的实施过程，但本仓库是独立的 Next.js 全栈应用，不包含低代码搭建器。
 
+## 界面预览
+
+![工作台](docs/screenshots/02-dashboard.png)
+
+| 报价详情 | 应收管理 |
+| --- | --- |
+| ![报价详情](docs/screenshots/06-quote-detail.png) | ![应收管理](docs/screenshots/09-receivables.png) |
+
+更多截图在 [`docs/screenshots`](docs/screenshots)。
+
+## 文档
+
+- [架构说明](docs/architecture.md)
+- [演示脚本](docs/demo-script.md)
+- [面试问答](docs/interview-qa.md)
+- [部署到 Vercel + Neon](DEPLOY.md)
+
 ## 当前进度
 
 **Phase 1 · 基础框架（已完成）**
@@ -13,7 +30,7 @@
 - Auth.js Credentials 登录，三角色 JWT 会话
 - 应用外壳：深色侧边栏、顶栏、移动端抽屉、角色化菜单
 - 工作台：KPI、最近报价、最近订单、待处理单据
-- 种子数据：3 个演示账号、8 个产品、12 个客户、7 份报价、5 个订单、3 条应收、6 笔报销
+- 种子数据：3 个演示账号、8 个产品、12 个客户、7 份报价、8 个订单、6 条应收、6 笔报销
 - 单元测试：金额、状态流转、权限
 
 **Phase 2 · 客户与基础数据（已完成）**
@@ -54,9 +71,13 @@
 - 销售 / 财务工作台图表：近 6 个月成交、费用构成 / 报价状态
 - E2E：销售提交报销 → 审批中心待办 → 财务通过 → 标记付款
 
-**后续阶段**
+**Phase 6 · 交付准备（已完成）**
 
-- Phase 6：部署、截图与演示视频
+- 13 张界面截图（登录、工作台、客户、报价、订单、应收、审批、报销、产品、用户）
+- 截图脚本 `npm run screenshots`
+- 架构说明、演示脚本、面试问答
+- Vercel + Neon 部署说明
+- 说明：仓库未绑定云账号，实际上线需要按 `DEPLOY.md` 使用自己的 Vercel / Neon
 
 ## 技术栈
 
@@ -138,6 +159,7 @@ npm test             # Vitest
 npm run db:push      # 同步 SQLite 结构
 npm run db:seed      # 重置并写入演示数据
 npm run db:studio    # Prisma Studio
+npm run screenshots  # 重新生成 docs/screenshots（需先启动 dev）
 ```
 
 ## 部署说明

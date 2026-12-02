@@ -327,7 +327,7 @@ export default async function DashboardPage() {
                       <th className="pb-2 font-medium">报价单</th>
                       <th className="pb-2 font-medium">客户</th>
                       <th className="pb-2 text-right font-medium">金额</th>
-                      <th className="pb-2 font-medium">状态</th>
+                      <th className="pb-2 pl-4 font-medium">状态</th>
                       <th className="pb-2 font-medium">负责人</th>
                       <th className="pb-2 text-right font-medium">更新</th>
                     </tr>
@@ -352,7 +352,7 @@ export default async function DashboardPage() {
                         <td className="py-3 pr-3 text-right font-medium tabular-nums">
                           {formatCents(quote.totalCents)}
                         </td>
-                        <td className="py-3 pr-3">
+                        <td className="py-3 pl-4 pr-3">
                           <StatusBadge kind="quote" status={quote.status} />
                         </td>
                         <td className="py-3 pr-3 text-slate-600">
@@ -451,7 +451,7 @@ export default async function DashboardPage() {
                     <th className="pb-2 font-medium">订单</th>
                     <th className="pb-2 font-medium">客户</th>
                     <th className="pb-2 text-right font-medium">金额</th>
-                    <th className="pb-2 font-medium">状态</th>
+                    <th className="pb-2 pl-4 font-medium">状态</th>
                     <th className="pb-2 font-medium">负责人</th>
                     <th className="pb-2 text-right font-medium">创建</th>
                   </tr>
@@ -474,7 +474,7 @@ export default async function DashboardPage() {
                       <td className="py-3 pr-3 text-right font-medium tabular-nums">
                         {formatCents(order.totalCents)}
                       </td>
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pl-4 pr-3">
                         <StatusBadge kind="order" status={order.status} />
                       </td>
                       <td className="py-3 pr-3 text-slate-600">

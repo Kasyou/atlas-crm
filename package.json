@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "screenshots": "node scripts/capture-screenshots.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

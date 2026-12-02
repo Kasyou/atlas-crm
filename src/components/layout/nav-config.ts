@@ -105,7 +105,6 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/admin/users",
         icon: Settings,
         roles: ["ADMIN"],
-        soon: true,
       },
     ],
   },

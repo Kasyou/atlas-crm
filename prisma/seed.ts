@@ -401,6 +401,96 @@ async function main() {
     },
   });
 
+  const historySpecs = [
+    {
+      orderNo: "O-202608-0001",
+      name: "北辰医疗专业版首单",
+      customerId: beichen.id,
+      createdAt: "2026-08-15",
+      decidedAt: "2026-08-16",
+      paidAt: "2026-08-20",
+      lines: [item(professional, 1), item(migration, 1)],
+    },
+    {
+      orderNo: "O-202609-0001",
+      name: "蓝湾物流标准版 + 运维",
+      customerId: lanwan.id,
+      createdAt: "2026-09-18",
+      decidedAt: "2026-09-19",
+      paidAt: "2026-09-25",
+      lines: [item(standard, 1), item(support, 1)],
+    },
+    {
+      orderNo: "O-202610-0001",
+      name: "拓维电子专业版增购",
+      customerId: tuowei.id,
+      createdAt: "2026-10-22",
+      decidedAt: "2026-10-23",
+      paidAt: "2026-10-30",
+      lines: [item(standard, 3), item(support, 1)],
+    },
+  ];
+
+  const historyOrders: Array<{
+    id: string;
+    createdAt: string;
+    decidedAt: string;
+  }> = [];
+  const historyPayments: Array<{
+    receivableId: string;
+    amountCents: number;
+    method: string;
+    paidAt: Date;
+    operatorId: string;
+    remark: string;
+    createdAt: Date;
+  }> = [];
+
+  for (const spec of historySpecs) {
+    const order = await prisma.order.create({
+      data: {
+        orderNo: spec.orderNo,
+        name: spec.name,
+        customerId: spec.customerId,
+        ownerId: sales.id,
+        status: "APPROVED",
+        totalCents: total(spec.lines),
+        remark: "历史成交订单。",
+        submittedAt: d(spec.createdAt),
+        decidedAt: d(spec.decidedAt),
+        decidedById: finance.id,
+        createdAt: d(spec.createdAt),
+        items: { create: spec.lines },
+      },
+    });
+
+    const receivable = await prisma.receivable.create({
+      data: {
+        orderId: order.id,
+        customerId: spec.customerId,
+        status: "PAID",
+        totalCents: order.totalCents,
+        receivedCents: order.totalCents,
+        createdAt: d(spec.decidedAt),
+      },
+    });
+
+    historyOrders.push({
+      id: order.id,
+      createdAt: spec.createdAt,
+      decidedAt: spec.decidedAt,
+    });
+    historyPayments.push({
+      receivableId: receivable.id,
+      amountCents: receivable.totalCents,
+      method: "PUBLIC",
+      paidAt: d(spec.paidAt),
+      operatorId: finance.id,
+      remark: "历史回款",
+      createdAt: d(spec.paidAt),
+    });
+  }
+
   const receivable1 = await prisma.receivable.create({
     data: {
       orderId: order1.id,
@@ -470,6 +560,7 @@ async function main() {
         remark: "十二月回款",
         createdAt: d("2026-12-01"),
       },
+      ...historyPayments,
     ],
   });
 
@@ -628,6 +719,32 @@ async function main() {
     });
   }
 
+  for (const order of historyOrders) {
+    await prisma.approvalEvent.createMany({
+      data: [
+        {
+          entityType: "ORDER",
+          entityId: order.id,
+          action: "SUBMIT",
+          fromStatus: "DRAFT",
+          toStatus: "PENDING",
+          actorId: sales.id,
+          createdAt: d(order.createdAt),
+        },
+        {
+          entityType: "ORDER",
+          entityId: order.id,
+          action: "APPROVE",
+          fromStatus: "PENDING",
+          toStatus: "APPROVED",
+          comment: "历史订单，自动归档。",
+          actorId: finance.id,
+          createdAt: d(order.decidedAt),
+        },
+      ],
+    });
+  }
+
   const expenseEvents = [
     [expenses[0].id, "SUBMIT", "DRAFT", "PENDING", null, sales.id, "2026-11-25"],
     [expenses[1].id, "SUBMIT", "DRAFT", "PENDING", null, sales.id, "2026-11-20"],
@@ -661,6 +778,9 @@ async function main() {
     data: [
       { type: "QUOTE", dateKey: "2026-11", seq: 6 },
       { type: "QUOTE", dateKey: "2026-12", seq: 1 },
+      { type: "ORDER", dateKey: "2026-08", seq: 1 },
+      { type: "ORDER", dateKey: "2026-09", seq: 1 },
+      { type: "ORDER", dateKey: "2026-10", seq: 1 },
       { type: "ORDER", dateKey: "2026-11", seq: 5 },
       { type: "EXPENSE", dateKey: "2026-11", seq: 5 },
       { type: "EXPENSE", dateKey: "2026-12", seq: 1 },
@@ -673,8 +793,8 @@ async function main() {
   console.log(`  products: ${products.length}`);
   console.log(`  customers: ${customers.length}`);
   console.log(`  quotes: 7`);
-  console.log(`  orders: 5`);
-  console.log(`  receivables: 3`);
+  console.log(`  orders: 8`);
+  console.log(`  receivables: 6`);
   console.log(`  expenses: ${expenses.length}`);
   console.log(`  pending quotes: ${[q2, q6].length}`);
   console.log(`  unassigned customers: ${[qingyuan, senyu, haina].length}`);
