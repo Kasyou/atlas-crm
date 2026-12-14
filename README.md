@@ -7,6 +7,9 @@
 **在线演示：<https://atlas-crm-kasyou.netlify.app>**  
 演示账号见下方 [演示账号](#演示账号)，登录页支持一键登录。
 
+**项目汇报：** [PPTX](docs/presentation/Atlas-CRM-项目汇报.pptx) · [PDF](docs/presentation/Atlas-CRM-项目汇报.pdf)  
+16 页，覆盖设计思路、功能思维导图、业务状态机与两张协作泳道图。
+
 ## 界面预览
 
 ![工作台](docs/screenshots/02-dashboard.png)
